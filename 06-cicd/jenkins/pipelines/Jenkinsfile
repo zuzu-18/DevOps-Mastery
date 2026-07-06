@@ -1,0 +1,9 @@
+@Library('devops-shared-library') _
+
+standardDockerPipeline(
+    imageName: 'backend-api',
+    registry: 'us-central1-docker.pkg.dev/my-gcp-project-12345/app-repo',
+    credentialsId: 'gcp-registry-creds',
+    dockerfile: '02-containers/docker/app/Dockerfile',
+    updateManifests: true
+)

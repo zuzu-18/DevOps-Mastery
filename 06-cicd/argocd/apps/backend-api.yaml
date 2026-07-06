@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: backend-api-prod
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: devops-mastery-prod
+  
+  source:
+    repoURL: https://github.com/pradeep/devops-mastery.git # Replace with actual repository URL later
+    targetRevision: HEAD
+    path: 05-kubernetes/manifests/production-app
+    
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod-app
+    
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

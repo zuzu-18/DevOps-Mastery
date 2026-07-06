@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: devops-mastery-prod
+  namespace: argocd
+spec:
+  description: Production project for DevOps Mastery applications
+  
+  # Allow manifests to deploy to the prod-app namespace
+  destinations:
+  - namespace: prod-app
+    server: https://kubernetes.default.svc
+    
+  # Allow all repository URLs for this project
+  sourceRepos:
+  - '*'
+  
+  # Deny cluster-scoped resources (like ClusterRoles, Namespaces) to be created by this project
+  clusterResourceWhitelist: []
+  
+  # Allow all namespaced resources
+  namespaceResourceWhitelist:
+  - group: '*'
+    kind: '*'

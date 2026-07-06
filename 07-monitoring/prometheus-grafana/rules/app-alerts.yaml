@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: app-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+  - name: application-alerts
+    rules:
+    - alert: HighErrorRate
+      expr: job:request_error_rate{job="backend-api"} > 0.05
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: High error rate on backend-api
+        description: Error rate is > 5% for the last 5 minutes.
+        
+    - alert: HighLatency
+      expr: job:request_latency_seconds:mean5m{job="backend-api"} > 0.5
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: High latency on backend-api
+        description: Average request latency is > 500ms for the last 5 minutes.

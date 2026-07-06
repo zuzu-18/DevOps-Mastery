@@ -1,0 +1,20 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: gpu-llm-scaler
+  namespace: mlops
+spec:
+  scaleTargetRef:
+    name: vllm-server
+  minReplicaCount: 1
+  maxReplicaCount: 5
+  cooldownPeriod:  300 # Keep GPU node alive for 5 mins after load drops
+  pollingInterval: 15
+  triggers:
+  - type: prometheus
+    metadata:
+      # Scale out if the number of pending prompt requests in the queue > 10 per pod
+      serverAddress: http://prometheus-server.monitoring.svc.cluster.local:9090
+      metricName: vllm_request_queue_length
+      query: sum(vllm:request_queue_length)
+      threshold: '10'

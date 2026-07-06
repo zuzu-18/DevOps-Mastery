@@ -1,0 +1,41 @@
+---
+- name: Install PostgreSQL packages
+  apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Ensure PostgreSQL service is enabled and running
+  service:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Update postgresql.conf to listen on all addresses
+  lineinfile:
+    path: "/etc/postgresql/15/main/postgresql.conf" # Adjust version as needed
+    regexp: "^#?listen_addresses ="
+    line: "listen_addresses = '*'"
+  notify: Restart PostgreSQL
+
+- name: Update pg_hba.conf to allow internal network access
+  lineinfile:
+    path: "/etc/postgresql/15/main/pg_hba.conf"
+    line: "host    all             all             10.0.0.0/16            scram-sha-256"
+  notify: Restart PostgreSQL
+
+- name: Create database user for app
+  postgresql_user:
+    name: "app_user"
+    password: "SecureAppPassword123"
+    role_attr_flags: CREATEDB
+  become_user: postgres
+
+- name: Create application database
+  postgresql_db:
+    name: "app_db"
+    owner: "app_user"
+  become_user: postgres

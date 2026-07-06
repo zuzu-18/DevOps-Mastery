@@ -1,0 +1,24 @@
+model_list:
+  - model_name: gpt-4
+    litellm_params:
+      model: openai/gpt-4
+      api_key: "os.environ/OPENAI_API_KEY"
+  - model_name: gpt-3.5-turbo
+    litellm_params:
+      model: openai/gpt-3.5-turbo
+      api_key: "os.environ/OPENAI_API_KEY"
+  - model_name: claude-3-opus
+    litellm_params:
+      model: anthropic/claude-3-opus-20240229
+      api_key: "os.environ/ANTHROPIC_API_KEY"
+
+# Fallback logic: If GPT-4 fails, try Claude 3, then GPT-3.5
+router_settings:
+  routing_strategy: usage-based-routing
+  fallbacks: 
+    - {"gpt-4": ["claude-3-opus", "gpt-3.5-turbo"]}
+
+# General Settings
+general_settings:
+  master_key: "sk-devops-mastery-secret" # Your internal proxy key
+  database_url: "postgres://user:pass@db:5432/litellm"

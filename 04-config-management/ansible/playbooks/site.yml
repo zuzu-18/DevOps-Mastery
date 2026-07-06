@@ -1,0 +1,10 @@
+---
+- name: Apply security hardening to all servers
+  hosts: production
+  roles:
+    - hardening
+
+- name: Setup PostgreSQL Database servers
+  hosts: db_servers
+  roles:
+    - postgres

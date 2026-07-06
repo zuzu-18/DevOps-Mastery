@@ -1,0 +1,309 @@
+bye
+i'm back
+vantan
+The command:
+
+export PATH="$HOME/.local/bin:$PATH"
+
+means:
+
+PATH is an environment variable containing directories where Linux looks for executable commands.
+$HOME/.local/bin is added before the existing PATH entries.
+When you type a command, Linux searches directories from left to right.
+
+Example:
+
+PATH=/usr/bin:/bin
+
+After:
+
+export PATH="$HOME/.local/bin:$PATH"
+
+becomes:
+
+PATH=/home/pradeep/.local/bin:/usr/bin:/bin
+
+Now if both locations contain a program named python:
+
+/home/pradeep/.local/bin/python
+/usr/bin/python
+
+Linux will use:
+
+/home/pradeep/.local/bin/python
+
+because it appears first in PATH.
+
+Temporary vs Permanent
+
+Temporary (current terminal only):
+
+export PATH="$HOME/.local/bin:$PATH"
+
+Check:
+
+echo $PATH
+
+Permanent (every new shell):
+
+Open ~/.bashrc:
+
+nano ~/.bashrc
+
+Add:
+
+export PATH="$HOME/.local/bin:$PATH"
+
+Save and reload:
+
+source ~/.bashrc
+Verify which executable is being used
+which python
+which kubectl
+which helm
+
+Or show all matching executables:
+
+type -a python
+type -a kubectl
+
+Example:
+
+$ type -a kubectl
+
+kubectl is /home/pradeep/.local/bin/kubectl
+kubectl is /usr/bin/kubectl
+
+The first path is the one that will run.
+
+Append instead of prepend
+
+If you want system binaries to take priority and your directory only as a fallback:
+
+export PATH="$PATH:$HOME/.local/bin"
+Prepend ($HOME/.local/bin:$PATH) → your version wins.
+Append ($PATH:$HOME/.local/bin) → system version wins.
+
+For tools you install yourself (such as kubectl, helm, kustomize, Python packages installed with pip --user), prepending is usually preferred.
+
+The Prompt
+bash
+
+Copy
+sooraj@server:~$         # regular user: username@hostname:cwd$
+root@server:/etc#        # root user: # symbol (ring the alarm — you are root)
+The # vs $ convention is not cosmetic. Root can destroy a system with a typo. Many engineers configure their terminal to show red for the root prompt as a visual warning.
+
+Exactly. The prompt itself is a safety signal.
+
+Breaking it down
+sooraj@server:~$
+Part	Meaning
+sooraj	Logged-in user
+server	Hostname
+~	Current directory (/home/sooraj)
+$	Regular (non-root) user
+root@server:/etc#
+Part	Meaning
+root	Superuser account
+server	Hostname
+/etc	Current directory
+#	Root privileges
+Why # Matters
+
+As a normal user:
+
+rm -rf /etc
+
+will usually fail:
+
+Permission denied
+
+As root:
+
+rm -rf /etc
+
+can destroy critical system files immediately.
+
+Similarly:
+
+userdel myuser
+systemctl stop ssh
+chmod -R 000 /
+dd if=/dev/zero of=/dev/sda
+
+These can lock you out of a machine or make it unbootable when run as root.
+
+Why Many Engineers Color Root Prompts Red
+
+A common configuration is:
+
+sooraj@server:~$        ← green
+root@server:/etc#       ← bright red
+
+The goal is to create an instant visual warning before pressing Enter.
+
+Many production outages have happened because someone thought they were on:
+
+dev-server
+
+but were actually on:
+
+prod-server
+
+or thought they were a normal user when they were root.
+
+Good Habit
+
+Whenever you open a terminal, glance at:
+
+Who am I?
+whoami
+Where am I?
+pwd
+What machine am I on?
+hostname
+
+Before running a dangerous command, especially:
+
+rm
+mv
+chmod
+chown
+kubectl delete
+helm uninstall
+terraform apply
+terraform destroy
+Quick Rule for DevOps
+
+If you see:
+
+$
+
+think:
+
+"I probably can't break the whole server."
+
+If you see:
+
+#
+
+think:
+
+"Every command is loaded. Double-check before pressing Enter."
+
+This habit becomes especially important when working with Linux administration, Kubernetes nodes, cloud VMs, and production systems.
+
+cp -a /src/ /dst/                         # -a: archive mode (preserves permissions, timestamps, symlinks)
+cp -p file.txt backup.txt                 # -p: preserve permissions and timestamps
+whats diff
+
+-a and -p both preserve metadata, but -a does much more.
+
+cp -p
+cp -p file.txt backup.txt
+
+Preserves:
+
+Permissions (chmod settings)
+Ownership (if possible)
+Timestamps (modified/access times)
+
+Example:
+
+-rwxr-xr-x  2025-01-01  file.txt
+
+After:
+
+cp -p file.txt backup.txt
+
+backup.txt keeps the same permissions and timestamps.
+
+Without -p, the new file gets:
+
+Current timestamp
+Permissions affected by your umask
+cp -a
+cp -a /src/ /dst/
+
+-a = archive mode
+
+Internally it's roughly equivalent to:
+
+cp -dR --preserve=all
+
+It preserves:
+
+Permissions
+Ownership
+Timestamps
+Symbolic links
+Hard links
+Device files
+FIFOs
+Recursive directory structure
+
+and copies directories recursively.
+
+Example with Symlinks
+
+Suppose:
+
+file.txt
+link.txt -> file.txt
+
+Using:
+
+cp -p link.txt backup/
+
+Often copies the target file contents.
+
+Using:
+
+cp -a link.txt backup/
+
+Preserves the symlink itself:
+
+backup/link.txt -> file.txt
+Example with Directories
+
+This fails:
+
+cp -p /src /dst
+
+because -p doesn't imply recursive copying.
+
+You need:
+
+cp -rp /src /dst
+
+or more commonly:
+
+cp -a /src /dst
+Real-world Usage
+
+Single file backup:
+
+cp -p nginx.conf nginx.conf.bak
+
+Clone an entire directory tree:
+
+cp -a /var/www/ /backup/www/
+
+Migration of application data:
+
+cp -a app-data/ new-server/
+
+because you want permissions, ownership, timestamps, and symlinks preserved exactly.
+
+Quick Memory Trick
+Option	Meaning
+-p	Preserve file metadata
+-a	Archive everything (preserve metadata + recurse + preserve links)
+
+Think:
+
+-p = Preserve
+-a = Archive
+
+For DevOps/Linux administration, when copying directories, cp -a is usually the safest default because it preserves the directory tree as faithfully as possible.
