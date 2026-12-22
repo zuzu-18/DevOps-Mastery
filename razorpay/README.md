@@ -64,8 +64,8 @@ cp .env.local.example .env.local
 ```
 
 ```env
-NEXT_PUBLIC_RAZORPAY_KEY=rzp_test_xxxxxxxxxxxxxx
-RAZORPAY_SECRET=xxxxxxxxxxxxxxxxxxxxxxxx
+NEXT_PUBLIC_RAZORPAY_KEY=rzp_test_your_key_id
+RAZORPAY_SECRET=your_key_secret
 ```
 
 Restart the dev server. The booking flow will now open the real Razorpay
