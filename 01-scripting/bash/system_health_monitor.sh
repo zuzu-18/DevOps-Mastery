@@ -19,10 +19,10 @@ GCHAT_WEBHOOK_URL=${GCHAT_WEBHOOK_URL:-""}
 LOG_FILE=${LOG_FILE:-"/var/log/system_health.log"}
 
 # Ensure log directory exists if we have write permissions, else fallback to /tmp
+LOG_DIR=$(dirname "$LOG_FILE")
 if [ ! -w "$LOG_DIR" ]; then
     LOG_FILE="/tmp/system_health.log"
-fiLOG_DIR=$(dirname "$LOG_FILE")
-
+fi
 
 # Logger function
 log() {
